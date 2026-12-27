@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PNGtuber Studio</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<h1>PNGtuber Studio</h1>
+<p>Add audio and images. For one mixed recording, press Mark speakers and hold 1 or 2 while each person talks. Your work is saved in this browser.</p>
+<canvas id="stage" width="1280" height="720"></canvas>
+<canvas id="line" width="1000" height="48" title="Click to choose where to start"></canvas>
+<div><button id="play">Preview</button><button id="mark">Mark speakers</button><button id="stop">Stop</button><button id="exp">Export video</button><button id="clear">Clear marks</button></div>
+<div><button id="s1">Hold for person 1 (key 1)</button><button id="s2" class="two">Hold for person 2 (key 2)</button></div>
+<p id="msg" role="status"></p>
+<div id="out"></div>
+<fieldset><legend>Person 1</legend>
+<label>Mouth closed <input type="file" accept="image/png" id="c0"></label>
+<label>Mouth open <input type="file" accept="image/png" id="o0"></label>
+</fieldset>
+<fieldset><legend>Person 2</legend>
+<label>Mouth closed <input type="file" accept="image/png" id="c1"></label>
+<label>Mouth open <input type="file" accept="image/png" id="o1"></label>
+</fieldset>
+<fieldset><legend>Audio and look</legend>
+<label>Conversation, or person 1's track <input type="file" accept="audio/*" id="a0"></label>
+<label>Person 2's track (optional) <input type="file" accept="audio/*" id="a1"></label>
+<label>Mouth sensitivity <input type="range" id="sens" min="1" max="100" value="65"></label>
+<label>Background <input type="color" id="bgc" value="#00b140"></label>
+</fieldset>
+<button id="reset">Delete saved project</button>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
