@@ -36,6 +36,18 @@ with sync_playwright() as p:
     page.wait_for_timeout(1500)
     page.keyboard.up('1')
     page.click('#stop')
+    saved = '''() => new Promise(res => { indexedDB.open('pngtuber-studio').onsuccess = e => {
+        const r = e.target.result.transaction('kv').objectStore('kv').get('marks');
+        r.onsuccess = () => res(r.result[0].filter(Boolean).length); }; })'''
+    before = page.evaluate(saved)
+    page.click('#line', position={'x': 1, 'y': 20})
+    page.click('#mark')  # re-mark the start while holding nothing
+    page.wait_for_timeout(800)
+    page.click('#stop')
+    page.wait_for_timeout(300)
+    after = page.evaluate(saved)
+    assert 0 < after < before, (before, after)
+    print('override', before, '->', after)
     export(page, 'marked')
     page.reload()
     page.wait_for_selector('text=Saved project restored.')

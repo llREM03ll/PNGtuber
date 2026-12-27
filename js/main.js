@@ -107,6 +107,8 @@ $('line').onclick = async e => {
   const target = (e.clientX - box.left) / box.width * duration();
   await stop();
   from = target;
+  const s = Math.floor(from);
+  say(`Start point: ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}. Press Preview or Mark speakers.`);
 };
 
 const hold = (n, value) => { held[n] = value; $('s' + (n + 1)).classList.toggle('on', value); };
@@ -126,7 +128,8 @@ function frame() {
   const threshold = 0.12 * (1 - $('sens').value / 101) ** 2 + 0.003;
   const loud = (n, i) => (tracks[two ? n : 0]?.envelope[i] || 0) > threshold;
   if (mode === 'mark') {
-    for (const n of [0, 1]) if (held[n]) for (let i = Math.min(lastBin, bin); i <= bin; i++) marks[n][i] = true;
+    // Punch-in: everything played over is replaced by what is held now.
+    for (const n of [0, 1]) for (let i = Math.min(lastBin, bin); i <= bin; i++) marks[n][i] = held[n];
     lastBin = bin;
   }
   const speaking = n => !!mode && loud(n, bin) && (two || (mode === 'mark' ? held[n] : !!marks[n][bin]));
