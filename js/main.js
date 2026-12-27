@@ -40,6 +40,13 @@ for (const id of ['c0', 'o0', 'c1', 'o1']) $(id).onchange = async e => {
 });
 for (const id of ['sens', 'bgc']) $(id).onchange = () => save(id, $(id).value);
 
+// While exporting, show a progress bar instead of the animation.
+function showProgress(on) {
+  $('bar').hidden = !on;
+  $('bar').value = 0;
+  for (const id of ['stage', 'line']) $(id).classList.toggle('offscreen', on);
+}
+
 async function start(next) {
   await stop();
   if (!tracks[0]) return say('Add the first audio file.');
@@ -53,10 +60,11 @@ async function start(next) {
     try { recording = await startRecording($('stage'), recordingTracks()); }
     catch (err) { return say(err.message); }
   }
-  stopAudio = play(tracks.filter(Boolean).map(t => t.buffer), offset);
+  stopAudio = play(tracks.filter(Boolean).map(t => t.buffer), offset, next !== 'export');
   startedAt = ac.currentTime - offset;
   lastBin = Math.floor(offset / STEP);
   mode = next;
+  showProgress(next === 'export');
   say({ export: 'Exporting in real time. Keep this tab visible.', mark: 'Hold 1 or 2 while that person talks.', play: 'Previewing.' }[next]);
 }
 
@@ -66,6 +74,7 @@ async function stop(finished = false) {
   mode = null;
   recording = null;
   stopAudio();
+  showProgress(false);
   if (was === 'mark') save('marks', marks);
   if (!active) return say(finished ? 'Done.' : 'Stopped.');
   try {
@@ -78,8 +87,7 @@ async function stop(finished = false) {
 function showResult(blob, name) {
   const url = URL.createObjectURL(blob);
   const link = Object.assign(document.createElement('a'), { href: url, download: name, textContent: `Save video (${name})` });
-  const video = Object.assign(document.createElement('video'), { src: url, controls: true });
-  $('out').replaceChildren(link, video);
+  $('out').replaceChildren(link);
   say('Export finished.');
 }
 
@@ -130,6 +138,11 @@ function frame() {
     duration: duration(), time, bins: Math.ceil(duration() / STEP),
     on: (n, i) => two ? loud(n, i) : !!marks[n][i]
   });
+  if (mode === 'export') {
+    const done = Math.min(time / duration(), 1);
+    $('bar').value = done;
+    say(`Exporting ${Math.floor(done * 100)}%. Keep this tab visible.`);
+  }
   if (mode && time >= duration()) stop(true);
 }
 

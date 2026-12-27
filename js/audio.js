@@ -27,11 +27,11 @@ export async function loadTrack(file) {
   return { buffer, envelope };
 }
 
-export function play(buffers, offset) {
+export function play(buffers, offset, audible) {
   const sources = buffers.filter(b => offset < b.duration).map(b => {
     const source = context.createBufferSource();
     source.buffer = b;
-    source.connect(context.destination);
+    if (audible) source.connect(context.destination); // silent while exporting
     source.connect(destination);
     source.start(0, offset);
     return source;

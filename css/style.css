@@ -10,3 +10,5 @@ button.on{background:var(--a);color:var(--bg)}
 .two.on{background:var(--b)}
 a{color:var(--a)}
 #msg{font-weight:600}
+progress{width:100%;height:18px;accent-color:var(--a)}
+.offscreen{position:absolute;left:-9999px;width:1280px}

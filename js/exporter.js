@@ -1,4 +1,4 @@
-const TYPES = ['video/mp4;codecs=avc1.42E01F,mp4a.40.2', 'video/webm;codecs=vp8,opus', 'video/webm'];
+const TYPES = ['video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4']; // WebM first: it is the tested path
 
 // Records canvas plus audio. Resolves once the recorder has started.
 export async function startRecording(canvas, audioTracks) {
